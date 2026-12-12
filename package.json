@@ -1,0 +1,35 @@
+{
+  "name": "openfolio",
+  "version": "0.1.0",
+  "description": "Local-first visual portfolio builder for designers and developers with responsive presets and static or React exports.",
+  "keywords": ["portfolio-builder", "no-code", "personal-website", "portfolio", "react", "typescript", "static-site", "design-tool"],
+  "license": "MIT",
+  "repository": { "type": "git", "url": "git+https://github.com/sinan234/OpenFolio.git" },
+  "bugs": { "url": "https://github.com/sinan234/OpenFolio/issues" },
+  "homepage": "https://github.com/sinan234/OpenFolio#readme",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "tsc --noEmit && vite build",
+    "test": "vitest run",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "jszip": "^3.10.1",
+    "lucide-react": "^0.468.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "zod": "^4.0.0",
+    "zustand": "^5.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "typescript": "^5.7.3",
+    "vite": "^6.0.1",
+    "vitest": "^2.1.8"
+  }
+}

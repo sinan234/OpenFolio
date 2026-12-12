@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.openfolio-export-test-*/
+*.local
+coverage/
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db

@@ -1,0 +1,17 @@
+.text-controls{border:0;margin:0;padding:0;min-width:0}
+.text-controls-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.text-toggle-row{display:flex;gap:7px;margin:1px 0 15px}
+.text-toggle-row button{width:33px;height:31px;display:grid;place-items:center;border:1px solid var(--ui-border);border-radius:7px;background:var(--ui-panel2);color:var(--ui-fg)}
+.text-toggle-row button.active{border-color:var(--ui-accent);color:var(--ui-accent)}
+.text-controls .field{min-width:0}
+.text-controls .field select,.text-controls .field input{min-width:0}
+.text-link-input{height:36px;display:flex;align-items:center;gap:5px;padding:0 7px;border:1px solid var(--ui-border);border-radius:7px;background:var(--ui-bg)}
+.text-link-input input{height:30px;border:0;padding:0;min-width:0}
+.text-contrast{font-size:10px;color:var(--ui-muted);line-height:1.5;margin:4px 0 12px}
+.text-contrast.warning,.text-control-warning{color:#e5a36d}
+.text-control-warning{font-size:10px;margin:-4px 0 12px}
+.text-popover{position:fixed;z-index:60;width:min(330px,calc(100vw - 20px));max-height:min(640px,calc(100vh - 20px));overflow:auto;padding:16px;border:1px solid var(--ui-border);border-radius:12px;background:var(--ui-panel);box-shadow:0 18px 60px #0008}
+.text-popover-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:15px}
+.text-popover-head strong{font-size:12px}
+.text-popover-head button{background:transparent;border:0;color:var(--ui-muted)}
+.text-popover .field{margin-bottom:10px}

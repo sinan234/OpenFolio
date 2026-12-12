@@ -1,0 +1,30 @@
+.design-panel .sidebar-label{margin:22px 4px 10px}
+.design-intro{font-size:10px;line-height:1.55;color:var(--ui-muted);margin:0 4px 14px}
+.design-list{display:flex;flex-direction:column;gap:7px}
+.design-card{width:100%;display:flex;gap:9px;align-items:center;padding:8px;border:1px solid var(--ui-border);border-radius:9px;background:var(--ui-panel2);text-align:left}
+.design-card:hover,.design-card:focus-visible,.design-card.selected{border-color:var(--ui-accent);outline:none}
+.design-card>svg{color:var(--ui-accent);flex:none}
+.design-card-copy{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}
+.design-card-copy strong{font-size:11px}
+.design-card-copy small{color:var(--ui-muted);font-size:9px;line-height:1.3}
+.design-thumbnail{width:58px;height:48px;flex:none;border:1px solid;border-radius:4px;padding:5px;display:flex;flex-direction:column;gap:4px;overflow:hidden}
+.design-thumbnail i{width:7px;height:3px;display:block}
+.design-thumbnail b{font-size:7px;line-height:1;font-style:normal}
+.design-thumbnail em{height:2px;width:76%;background:currentColor;opacity:.25}
+.design-thumbnail em:nth-of-type(2){width:50%}
+.design-thumbnail small{height:8px;width:60%;background:currentColor;opacity:.1}
+.design-thumbnail-editorial b{font-family:Georgia,serif;font-size:10px;font-weight:400}
+.design-thumbnail-case-study small{width:100%;height:13px}
+.design-thumbnail-gallery small{width:100%;height:13px;background:linear-gradient(90deg,currentColor 30%,transparent 30%,transparent 35%,currentColor 35%,currentColor 65%,transparent 65%,transparent 70%,currentColor 70%)}
+.design-thumbnail-developer{font-family:Consolas,monospace}
+.brand-save{display:flex;gap:6px;margin-bottom:8px}
+.brand-save input{min-width:0;flex:1;background:var(--ui-bg);color:var(--ui-fg);border:1px solid var(--ui-border);border-radius:7px;padding:8px;font-size:11px}
+.brand-save button,.brand-item>button:last-child{width:32px;flex:none;border:1px solid var(--ui-border);border-radius:7px;background:var(--ui-panel2);display:grid;place-items:center}
+.brand-item{display:flex;gap:5px;border-bottom:1px solid var(--ui-border);padding:6px 0}
+.brand-item>button:first-child{flex:1;min-width:0;border:0;background:none;text-align:left;display:flex;flex-direction:column;gap:2px;font-size:11px;font-weight:700}
+.brand-item small{color:var(--ui-muted);font-size:9px;font-weight:400}
+.audit-actions{display:flex;gap:6px}
+.audit-actions button{flex:1;min-width:0;border:1px solid var(--ui-border);border-radius:7px;background:var(--ui-panel2);padding:8px 4px;font-size:10px;font-weight:700}
+.audit-actions button:hover{border-color:var(--ui-accent)}
+.audit-results{padding:0 0 0 18px;margin:10px 0 20px;color:var(--ui-muted);font-size:10px;line-height:1.5}
+.audit-results li{margin:5px 0}
