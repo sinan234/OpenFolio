@@ -28,3 +28,28 @@
 .audit-actions button:hover{border-color:var(--ui-accent)}
 .audit-results{padding:0 0 0 18px;margin:10px 0 20px;color:var(--ui-muted);font-size:10px;line-height:1.5}
 .audit-results li{margin:5px 0}
+.design-card{min-height:76px;gap:12px}
+.design-thumbnail{position:relative;display:block;width:82px;height:60px;padding:0;border-radius:5px;overflow:hidden;box-shadow:0 5px 14px #0002}
+.design-thumbnail i{position:absolute;left:6px;top:7px;width:9px;height:3px;z-index:3}
+.design-thumbnail b{position:absolute;left:6px;top:17px;z-index:2;font-size:9px;line-height:1.05;letter-spacing:-.06em;max-width:55px}
+.design-thumbnail em{position:absolute;left:6px;top:34px;width:31px;height:2px;background:currentColor;opacity:.55}
+.design-thumbnail em:nth-of-type(2){top:39px;width:25px}
+.design-thumbnail small{position:absolute;right:4px;top:13px;width:31px;height:39px;background:url('/sample-portrait.png') center 30%/cover;border-radius:2px;opacity:1}
+.design-thumbnail-editorial{border-radius:0}
+.design-thumbnail-editorial b{font-family:Georgia,serif;font-size:13px;font-weight:400;top:16px;max-width:62px}
+.design-thumbnail-editorial small{top:4px;right:0;width:30px;height:53px;border-radius:0;filter:saturate(.5)}
+.design-thumbnail-editorial em{top:45px;width:45px}
+.design-thumbnail-editorial em:nth-of-type(2){top:49px;width:27px}
+.design-thumbnail-case-study small{left:4px;right:auto;top:14px;width:37px;height:39px}
+.design-thumbnail-case-study b{left:45px;top:19px;max-width:34px;font-size:8px}
+.design-thumbnail-case-study em{left:45px;top:37px;width:27px}
+.design-thumbnail-case-study em:nth-of-type(2){left:45px;top:41px;width:20px}
+.design-thumbnail-gallery small{inset:0;width:100%;height:100%;border-radius:0;background:url('/sample-portrait.png') center 28%/cover;filter:brightness(.5)}
+.design-thumbnail-gallery b{color:#fff;font-size:12px;top:25px;max-width:70px}
+.design-thumbnail-gallery i{background:#b7f575!important}
+.design-thumbnail-gallery em{display:none}
+.design-thumbnail-developer{border-radius:0}
+.design-thumbnail-developer small{top:17px;right:5px;width:24px;height:25px;filter:grayscale(1);border-radius:0}
+.design-thumbnail-developer b{font-family:Consolas,monospace;font-size:9px;max-width:48px}
+.design-thumbnail-developer em{top:35px;width:35px}
+.design-thumbnail-developer em:nth-of-type(2){top:40px;width:28px}

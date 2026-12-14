@@ -11,7 +11,7 @@ export default function TopBar({ openModal }: { openModal: (dialog: Dialog) => v
   const updateDocument = (patch: Partial<typeof studio.document>) => studio.commit(doc => ({ ...doc, ...patch }));
 
   return <header className="topbar">
-    <div className="brand-mark" aria-hidden="true">✳</div>
+    <a className="brand-mark" data-app-route href="/" aria-label="OpenFolio home" title="OpenFolio home">✳</a>
     <div className="topbar-project">
       <span className="topbar-kicker">OPENFOLIO / STUDIO</span>
       <input aria-label="Project title" value={studio.document.title} onChange={event => updateDocument({ title: event.target.value || 'Untitled Portfolio' })}/>

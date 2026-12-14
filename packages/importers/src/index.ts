@@ -1,4 +1,6 @@
-import { createSampleDocument, migrateDocument, parseDocument, type PortfolioDocument } from '@openfolio/schema';
+import { createSampleDocument, migrateDocument, parseDocument, SAMPLE_PORTRAIT_ID, type PortfolioDocument } from '@openfolio/schema';
+
+function clearStarterPortrait(doc: PortfolioDocument): void { delete doc.assets[SAMPLE_PORTRAIT_ID]; doc.blocks[0].media = { ...doc.blocks[0].media, assetId: null, alt: '' }; }
 
 export function importOpenFolioJson(source: string): PortfolioDocument { try { return migrateDocument(JSON.parse(source)); } catch (error) { throw new Error(error instanceof Error ? error.message : 'Invalid JSON document.'); } }
 export function importResumeJson(source: string): PortfolioDocument {
@@ -7,6 +9,7 @@ export function importResumeJson(source: string): PortfolioDocument {
   const basics = (data.basics ?? data) as Record<string, unknown>;
   const name = String(basics.name ?? 'Your Name');
   const doc = createSampleDocument();
+  clearStarterPortrait(doc);
   doc.title = `${name} — Portfolio`;
   doc.description = String(basics.summary ?? 'Portfolio');
   doc.blocks[0].content = { ...doc.blocks[0].content, title: name, role: String(basics.label ?? 'Professional'), bio: String(basics.summary ?? ''), secondaryUrl: `mailto:${String(basics.email ?? '')}` };
@@ -26,6 +29,7 @@ export async function importGithub(username: string): Promise<{ document: Portfo
     const profile = await profileResponse.json() as Record<string, unknown>;
     const repos = await reposResponse.json() as Record<string, unknown>[];
     const doc = createSampleDocument();
+    clearStarterPortrait(doc);
     const name = String(profile.name || profile.login || user);
     doc.title = `${name} — Portfolio`;
     doc.blocks[0].content = { ...doc.blocks[0].content, title: `Hi, I’m ${name}. I build for the web.`, role: String(profile.company || 'Developer & Maker'), bio: String(profile.bio || 'Explore selected work and open source projects.'), secondaryUrl: String(profile.html_url || `https://github.com/${user}`), secondaryLabel: 'GitHub profile' };

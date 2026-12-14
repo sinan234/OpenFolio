@@ -116,7 +116,7 @@ export function clearRangeStyle(block: PortfolioBlock, path: string, start: numb
 
 export function editableTextPaths(block: PortfolioBlock): { path: string; label: string }[] {
   const paths: { path: string; label: string }[] = [];
-  for (const key of ['eyebrow', 'title', 'role', 'bio']) if (typeof block.content[key] === 'string') paths.push({ path: key, label: key[0].toUpperCase() + key.slice(1) });
+  for (const key of ['eyebrow', 'title', 'role', 'bio', 'body']) if (typeof block.content[key] === 'string') paths.push({ path: key, label: key[0].toUpperCase() + key.slice(1) });
   if (block.type === 'stats' || block.type === 'projects' || block.type === 'timeline') {
     const items = Array.isArray(block.content.items) ? block.content.items as Record<string, unknown>[] : [];
     const keys = block.type === 'stats' ? ['value', 'label'] : block.type === 'projects' ? ['category', 'title', 'description'] : ['period', 'role', 'organization', 'description'];
@@ -125,6 +125,12 @@ export function editableTextPaths(block: PortfolioBlock): { path: string; label:
   if (block.type === 'skills') {
     const groups = Array.isArray(block.content.groups) ? block.content.groups as Record<string, unknown>[] : [];
     groups.forEach((group, index) => { if (typeof group.name === 'string') paths.push({ path: `groups.${index}.name`, label: `Group ${index + 1} · name` }); });
+  }
+  if (block.type === 'composition') {
+    const items = Array.isArray(block.content.items) ? block.content.items as Record<string, unknown>[] : [];
+    items.forEach((item, index) => ['eyebrow', 'title', 'body'].forEach(key => {
+      if (typeof item[key] === 'string' && item[key]) paths.push({ path: `items.${index}.${key}`, label: `${String(item.kind || 'Element')} ${index + 1} · ${key}` });
+    }));
   }
   return paths;
 }

@@ -4,14 +4,16 @@
 
 **Design and export a personal portfolio without writing code.**
 
-OpenFolio is a local-first visual portfolio builder for designers, developers, and other makers. Build a responsive portfolio with editable sections, typography, design presets, and live previews. Export a static website, an editable React project, or your portfolio data whenever you are ready.
+OpenFolio is a local-first visual portfolio builder for designers, developers, and other makers. Start from a dedicated homepage, then enter the studio to build a responsive portfolio with editable sections, images, typography, design presets, and live previews. Export a static website, an editable React project, or a complete backup whenever you are ready.
 
 > **Project status:** OpenFolio is in active pre-release development. The editor and exports work locally; the limits below are still being addressed.
 
 ## What you can do
 
-- **Build visually:** Add hero, metrics, projects, experience, skills, contact, and custom HTML sections. Reorder, duplicate, hide, and lock sections.
-- **Shape the design:** Choose from six color systems and five layout presets. Set global fonts and type scale, then override individual text elements or selected words.
+- **Build visually:** Add hero, metrics, projects, experience, skills, image, gallery, standalone text, contact, custom HTML, and composed sections. Reorder, duplicate, hide, and lock sections.
+- **Compose within a section:** Add text, images, cards, buttons, badges, quotes, expandable details, and YouTube or Vimeo videos to a responsive twelve-column grid. Drag elements to reorder them, or use the Inspector's move controls. Set each element's width for desktop, tablet, and mobile.
+- **Show your work:** Upload and reuse images across layers, set project covers and gallery frames, and control crop, focus, placement, and image descriptions.
+- **Shape the design:** Choose from seven color systems and five page compositions. Set global fonts and type scale, then override individual text elements or selected words.
 - **Preview responsive layouts:** Switch between desktop, tablet, and mobile canvases. Resize the editor panels, fit the portfolio to the available width, or use focus mode.
 - **Edit content in place:** Double-click supported text to edit it. Right-click text for formatting, including font, size, weight, color, highlighting, and links.
 - **Bring content in:** Import an OpenFolio JSON file, a JSON Resume file, or a public GitHub profile.
@@ -29,7 +31,7 @@ npm ci
 npm run dev
 ```
 
-Open the local URL printed by Vite.
+Open the local URL printed by Vite for the homepage. Choose **Open studio** or visit `/studio` to edit the starter portfolio. Visit `/showcase` to view a complete fictional portfolio built with the same editor and export renderer. **Edit this example** copies it into the studio as an undoable change. On Vercel, `vercel.json` keeps the studio and showcase routes working after a refresh.
 
 ```bash
 npm run test    # run the regression suite
@@ -45,9 +47,11 @@ npm run preview # serve the production build locally
 | **Layers** | Select and reorder sections. |
 | **Design** | Preview layouts, set global typography, save brand styles, and check readability. |
 | **Canvas** | View and edit the portfolio at desktop, tablet, or mobile width. |
-| **Inspector** | Edit the selected section's content, text, layout, style, and motion. |
+| **Inspector** | Edit the selected section's content, media, text, layout, style, and motion. |
 
 Select a section on the canvas or in Layers to edit it. Double-click supported text for inline editing. Right-click text to open its formatting popup; selecting words first applies formatting to that range. The Inspector's **Text** tab and the canvas formatting button provide keyboard and touch access. On narrow screens, use the bottom **Blocks**, **Canvas**, and **Inspector** tabs.
+
+For a composed section, choose **Compose a section** in Blocks. Add elements in the Inspector, then use the grip on a canvas element or the Inspector outline to reorder within that section. The up and down buttons offer a keyboard-accessible alternative. Select an element to edit its text, media, surface, link, and responsive column width. Video embeds accept HTTPS YouTube and Vimeo URLs only; invalid URLs display a placeholder until corrected.
 
 The **Fit width** control keeps the complete portfolio width visible; scroll vertically to see the full page. Divider handles resize the desktop side panels, including with the arrow keys when focused. The studio's appearance and the portfolio's light, dark, or system appearance are separate controls in the top bar.
 
@@ -55,15 +59,15 @@ The **Fit width** control keeps the complete portfolio width visible; scroll ver
 
 | Format | Use it for |
 | --- | --- |
-| Static site ZIP | Host the generated HTML, CSS, and JavaScript on a static host. |
-| Single HTML file | Share or archive one portable page. |
-| React and TypeScript ZIP | Continue development in an editable Vite project. |
-| OpenFolio JSON | Back up or move the full editable document. |
+| Static site ZIP | Host the generated HTML, CSS, JavaScript, and uploaded images on a static host. |
+| Single HTML file | Share or archive one portable page, with images embedded. |
+| React and TypeScript ZIP | Continue development in an editable Vite project with media in `public/assets`. |
+| OpenFolio JSON | Back up or move the complete editable document and its images. |
 | Print resume | Print or save a resume as PDF from your browser. |
 
-OpenFolio stores the current document, snapshots, and saved brand styles in browser `localStorage`. Export a JSON backup before clearing browser data or moving to another device. Existing version-one documents load with default typography and layout settings.
+OpenFolio stores document metadata, snapshots, and saved brand styles in browser `localStorage`; uploaded image files are stored in IndexedDB. Image uploads accept JPG, PNG, WebP, AVIF, and GIF up to 12 MB. Large still images are resized or compressed to WebP when useful. Export an OpenFolio JSON backup before clearing browser data or moving to another device: the backup embeds the images so they can be restored together. Version-one documents migrate to version two when loaded. If browser storage fails, the studio shows a save error.
 
-The editor does not require an account or a backend. GitHub import calls GitHub's public API when requested. Inter is loaded through Google Fonts where available; system font fallbacks are used when it is unavailable. Custom HTML is displayed in a sandboxed iframe with a restrictive content policy.
+The starter portfolio includes a generated portrait of a fictional person so image-led designs can be previewed immediately. Replace it with your own image in the Hero's **Media** tab. The editor does not require an account or a backend. GitHub import calls GitHub's public API when requested. Inter is loaded through Google Fonts where available; system font fallbacks are used when it is unavailable. Custom HTML is displayed in a sandboxed iframe with a restrictive content policy.
 
 ## Project structure
 
@@ -78,7 +82,7 @@ The editor does not require an account or a backend. GitHub import calls GitHub'
 | `packages/importers` | OpenFolio JSON, JSON Resume, and GitHub imports. |
 | `packages/exporters` | Static, React, JSON, and resume output. |
 
-The static and React exports use the same document model. New block features should be implemented in both renderers and covered by export tests.
+The static and React exports use the same document model. New block features should be implemented in both renderers and covered by export tests. Media assets are referenced by stable IDs in the document and bundled with both site ZIP formats.
 
 ## Contributing
 
@@ -86,11 +90,12 @@ Contributions are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md) for set
 
 ## Current limits
 
-- Sections can be reordered, but nested drag-and-drop layouts are not available.
+- Composed sections have a responsive grid and draggable elements. Elements cannot yet be nested inside other elements or dragged between sections.
 - Export targets currently include static HTML and React/Vite; Next.js and Astro exporters are not implemented.
 - The resume output is a print view rather than a generated PDF file.
 - GitHub import uses the public API and can be rate-limited.
 - Readability checks catch likely contrast and clipping issues on solid backgrounds; gradients and imagery need a visual review.
+- The editor creates a single optimized image file per upload. Responsive `srcset` variants and image-aware contrast analysis are not yet available.
 
 ## License
 
