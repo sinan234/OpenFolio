@@ -3,6 +3,7 @@ export const reactSource = `import { useEffect, useState, type CSSProperties, ty
 import portfolio from './portfolio.json';
 import './styles.css';
 
+const symbols:Record<string,string>={"circle":"M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20","diamond":"M12 1 23 12 12 23 1 12Z","star":"M12 1 15 9 23 9 17 14 19 23 12 18 5 23 7 14 1 9 9 9Z","arrow":"M2 10H15L9 4 12 1 23 12 12 23 9 20 15 14H2Z","heart":"M12 22 2 12C-4 4 6 -2 12 5 18 -2 28 4 22 12Z","spark":"M12 0Q12 12 24 12Q12 12 12 24Q12 12 0 12Q12 12 12 0"};
 type Entry = Record<string, unknown>;
 type TextStyle = { font?: string; size?: number; weight?: number; color?: string; lineHeight?: number; letterSpacing?: number; align?: string; italic?: boolean; highlight?: string; link?: string };
 type TextMark = { start: number; end: number; style: TextStyle };
@@ -48,7 +49,7 @@ function Text({ block, path, value, tag: Tag = 'span', className }: { block: Blo
   const marks = (data?.marks ?? []).filter(mark => mark.start >= 0 && mark.end <= source.length && mark.start < mark.end);
   const points = [...new Set([0, source.length, ...marks.flatMap(mark => [mark.start, mark.end])])].sort((a, b) => a - b);
   const pieces = points.slice(0, -1).map((start, index) => { const end = points[index + 1]; return { text: source.slice(start, end), style: Object.assign({}, ...marks.filter(mark => mark.start <= start && mark.end >= end).map(mark => mark.style)) as TextStyle }; });
-  return <Tag className={className} style={styleOf(data?.style ?? {})}>{pieces.map((piece, index) => { const formatted = <span style={styleOf(piece.style)}>{piece.text}</span>; return piece.style.link ? <a key={index} href={href(piece.style.link)} target="_blank" rel="noopener noreferrer" onClick={event => event.stopPropagation()}>{formatted}</a> : <span key={index}>{formatted}</span>; })}</Tag>;
+  return <Tag data-text-path={path} className={className} style={styleOf(data?.style ?? {})}>{pieces.map((piece, index) => { const formatted = <span style={styleOf(piece.style)}>{piece.text}</span>; return piece.style.link ? <a key={index} href={href(piece.style.link)} target="_blank" rel="noopener noreferrer" onClick={event => event.stopPropagation()}>{formatted}</a> : <span key={index}>{formatted}</span>; })}</Tag>;
 }
 function Eyebrow({ block, value }: { block: Block; value: unknown }) { return <div className="pf-eyebrow"><span className="pf-eyebrow-line"/><Text block={block} path="eyebrow" value={value}/></div>; }
 function MediaImage({ id, alt = '', decorative = false, fit = 'cover', focalX = 50, focalY = 50, eager = false }: { id: unknown; alt?: string; decorative?: boolean; fit?: 'cover' | 'contain'; focalX?: number; focalY?: number; eager?: boolean }) {
@@ -74,8 +75,8 @@ function BlockContent({ block, openProject }: { block: Block; openProject: (item
     case 'composition': return <>{heading}<div className="pf-composition-grid">{list(c.items).map((item, index) => {
       const kind = str(item.kind), prefix = 'items.' + index;
       const media = Boolean(item.assetId) && <MediaImage id={item.assetId} alt={str(item.alt)} decorative={Boolean(item.decorative)}/>;
-      return <article key={str(item.id)} className={'pf-composition-item pf-compose-' + kind} data-tone={str(item.tone)} style={{ '--pf-item-span': Number(item.span) || 6, '--pf-item-tablet-span': Number(item.tabletSpan) || 12, '--pf-item-mobile-span': Number(item.mobileSpan) || 12 } as CSSProperties}>
-        {kind === 'image' ? <>{media || <div className="pf-media-placeholder">Add an image</div>}{Boolean(item.body) && <Text block={block} path={prefix + '.body'} value={item.body} tag="p"/>}</>
+      return <article data-item-id={str(item.id)} key={str(item.id)} className={'pf-composition-item pf-compose-' + kind} data-tone={str(item.tone)} style={{ '--pf-item-span': Number(item.span) || 6, '--pf-item-tablet-span': Number(item.tabletSpan) || 12, '--pf-item-mobile-span': Number(item.mobileSpan) || 12 } as CSSProperties}>
+        {kind === 'shape' ? <svg width="100%" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={Object.prototype.hasOwnProperty.call(symbols,str(item.title))?symbols[str(item.title)]:symbols.spark}/></svg> : kind === 'image' ? <>{media || <div className="pf-media-placeholder">Add an image</div>}{Boolean(item.body) && <Text block={block} path={prefix + '.body'} value={item.body} tag="p"/>}</>
           : kind === 'button' ? (Boolean(item.url) ? <Link className="pf-compose-button" url={item.url}>{str(item.title)}</Link> : <span className="pf-compose-button">Add a link</span>)
           : kind === 'badge' ? <Text block={block} path={prefix + '.title'} value={item.title} tag="h4"/>
           : kind === 'details' ? <>{Boolean(item.eyebrow) && <Text block={block} path={prefix + '.eyebrow'} value={item.eyebrow} className="pf-compose-eyebrow"/>}<details className="pf-compose-details"><summary><Text block={block} path={prefix + '.title'} value={item.title}/></summary><Text block={block} path={prefix + '.body'} value={item.body} tag="p"/></details></>

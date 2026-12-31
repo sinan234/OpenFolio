@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Color, tokens as siteTokens } from '../../Palette';
 import { Bold, Italic, Link2, RotateCcw } from 'lucide-react';
 import { safeHref } from '@openfolio/blocks';
 import { contrastRatio, getTheme } from '@openfolio/themes';
@@ -19,7 +20,7 @@ export default function TextControls({ blockId, path, range, selectPath, compact
     return range.start >= offset && range.start < offset + part.text.length;
   }) : undefined;
   const style: TextStyle = range ? segment?.style ?? {} : field?.style ?? {};
-  const tokens = getTheme(studio.document.theme)[studio.document.colorMode === 'light' ? 'light' : 'dark'];
+  const tokens = siteTokens(studio.document);
   const baseColor = block?.type === 'contact' ? tokens.accentText : tokens.foreground;
   const background = block?.type === 'contact' ? tokens.accent : tokens.background;
   const color = style.color ?? baseColor;
@@ -46,7 +47,7 @@ export default function TextControls({ blockId, path, range, selectPath, compact
     </div>
     <div className="text-controls-grid">
       <label className="field"><span>Weight</span><select value={style.weight ?? ''} onChange={event => updateNumber('weight', event.target.value, 300, 900)}><option value="">Default</option>{[300, 400, 500, 600, 700, 800, 900].map(weight => <option key={weight} value={weight}>{weight}</option>)}</select></label>
-      <label className="field"><span>Text color</span><input type="color" value={color} onChange={event => update({ color: event.target.value })}/></label>
+      <Color label="Text color" value={color} onChange={color=>update({color})}/>
     </div>
     <div className="text-toggle-row">
       <button type="button" className={style.weight && style.weight >= 700 ? 'active' : ''} aria-label="Bold" title="Bold" onClick={() => update({ weight: style.weight && style.weight >= 700 ? 400 : 700 })}><Bold size={16}/></button>

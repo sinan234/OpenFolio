@@ -1,6 +1,10 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type DragEvent, type FocusEvent, type KeyboardEvent, type MouseEvent } from 'react';
 import { Command, Expand, History, Shrink, Type, ZoomIn, ZoomOut, X } from 'lucide-react';
-import { blockVisualCss, portfolioCss, portfolioMediaCss, portfolioTextCss, portfolioCompositionCss, portfolioCompositionArtCss, portfolioCompositionInteractionCss, portfolioLayoutCss, portfolioTypographyCss, renderBlockHtml, safeHref } from '@openfolio/blocks';
+import { Presentation } from '../../Presentation';
+import { Overlay } from '../../Overlay';
+import { pick, hit, transfer } from '../../operations';
+import { tokens as siteTokens } from '../../Palette';
+import { visualCss, blockVisualCss, portfolioCss, portfolioMediaCss, portfolioTextCss, portfolioCompositionCss, portfolioCompositionArtCss, portfolioCompositionInteractionCss, portfolioLayoutCss, portfolioTypographyCss, renderBlockHtml, safeHref } from '@openfolio/blocks';
 import { designCompositionCss, designPresetCss, getTheme, themeVars } from '@openfolio/themes';
 import { visualLayout, type PortfolioBlock } from '@openfolio/schema';
 import { fieldValue, replaceFieldText, typographyVars } from '@openfolio/typography';
@@ -37,7 +41,7 @@ export default function Canvas({ openModal, focusMode, toggleFocus, onSelectBloc
   const width = studio.breakpoint === 'desktop' ? 1160 : studio.breakpoint === 'tablet' ? 768 : 390;
   const fitZoom = available > 0 ? Math.min(1.5, Math.max(.1, (available - 48) / width)) : .5;
   const zoom = manualZoom ?? fitZoom;
-  const tokens = getTheme(studio.document.theme)[portfolioMode(studio.document.colorMode)];
+  const tokens = siteTokens(studio.document);
   const vars = { ...themeVars(tokens), ...typographyVars(studio.document, tokens.display, tokens.body) } as CSSProperties;
   const [assetUrls, setAssetUrls] = useState<Record<string, string>>({});
   const assetIds = Object.keys(studio.document.assets).join('|');
@@ -87,7 +91,11 @@ export default function Canvas({ openModal, focusMode, toggleFocus, onSelectBloc
     const items = block.content.items;
     if (card && Array.isArray(items)) setProject(items[Number(card.getAttribute('data-project'))] as Record<string, unknown>);
   };
-  const select = (event: MouseEvent<HTMLElement>, block: PortfolioBlock) => { studio.setSelected(block.id); studio.setSelectedItemId((event.target as HTMLElement).closest('[data-item-id]')?.getAttribute('data-item-id') ?? null); studio.setSelectedTextPath((event.target as HTMLElement).closest('[data-text-path]')?.getAttribute('data-text-path') ?? null); onSelectBlock?.(); openProject(event.target, block); };
+  const select = (event: MouseEvent<HTMLElement>, block: PortfolioBlock) => { const target=event.target as HTMLElement;
+    if(target.closest('a'))event.preventDefault();
+    const layer=hit(block,target);
+    pick(block,layer,event.shiftKey);
+    if(!layer){onSelectBlock?.(); openProject(target,block)} };
   const startItemDrag = (event: DragEvent<HTMLElement>, block: PortfolioBlock) => {
     const target = event.target as HTMLElement;
     if (block.type !== 'composition' || !target.closest('.pf-item-grip') || block.locked) { event.preventDefault(); return; }
@@ -98,19 +106,19 @@ export default function Canvas({ openModal, focusMode, toggleFocus, onSelectBloc
   };
   const overItem = (event: DragEvent<HTMLElement>, block: PortfolioBlock) => {
     const target = (event.target as HTMLElement).closest('[data-item-id]');
-    if (block.type !== 'composition' || block.locked || !target || !event.dataTransfer.types.includes('application/x-openfolio-composition')) return;
-    event.preventDefault(); event.dataTransfer.dropEffect = 'move'; setDropTarget(target.getAttribute('data-item-id'));
+    if (block.type !== 'composition' || block.locked || !event.dataTransfer.types.includes('application/x-openfolio-composition')) return;
+    event.preventDefault(); event.dataTransfer.dropEffect = 'move'; setDropTarget(target?.getAttribute('data-item-id')??null);
   };
   const dropItem = (event: DragEvent<HTMLElement>, block: PortfolioBlock) => {
     const targetId = (event.target as HTMLElement).closest('[data-item-id]')?.getAttribute('data-item-id');
     const [sourceBlockId, sourceItemId] = event.dataTransfer.getData('application/x-openfolio-composition').split(':');
-    if (block.type === 'composition' && sourceBlockId === block.id && sourceItemId && targetId) { event.preventDefault(); studio.reorderCompositionItem(block.id, sourceItemId, targetId); }
+    if (block.type === 'composition' && sourceItemId) { event.preventDefault(); const source=studio.document.blocks.find(t=>t.id===sourceBlockId); if(source) transfer(source,sourceItemId,block,targetId??undefined); }
     setDropTarget(null);
   };
   const openTextPopup = (element: HTMLElement, block: PortfolioBlock, x: number, y: number) => {
     if (block.locked) return;
     const path = element.getAttribute('data-text-path');
-    if (!path) return;
+    if (!path || block.elements?.[hit(block,element)?.key??'']?.locked) return;
     const height = Math.min(640, window.innerHeight - 20);
     studio.setSelected(block.id); studio.setSelectedTextPath(path);
     const cached = selectionRef.current;
@@ -119,12 +127,13 @@ export default function Canvas({ openModal, focusMode, toggleFocus, onSelectBloc
   };
   const contextText = (event: MouseEvent<HTMLElement>, block: PortfolioBlock) => {
     const element = (event.target as HTMLElement).closest('[data-text-path]') as HTMLElement | null;
-    if (!element || block.locked) return;
+    if (!element || block.locked) { if(!block.locked){event.preventDefault();pick(block,hit(block,event.target as HTMLElement));onSelectBlock?.()} return; }
     event.preventDefault();
     const rect = element.getBoundingClientRect();
     openTextPopup(element, block, event.clientX || rect.left, event.clientY || rect.bottom);
   };
   const activateCard = (event: KeyboardEvent<HTMLElement>, block: PortfolioBlock) => {
+    if ((event.target as HTMLElement).isContentEditable)return;
     if ((event.key === 'Enter' || event.key === ' ') && (event.target as HTMLElement).closest('[data-project]')) {
       event.preventDefault(); studio.setSelected(block.id); openProject(event.target, block);
     }
@@ -132,14 +141,15 @@ export default function Canvas({ openModal, focusMode, toggleFocus, onSelectBloc
   const startInlineEdit = (event: MouseEvent<HTMLElement>, block: PortfolioBlock) => {
     if (block.locked) return;
     const field = (event.target as HTMLElement).closest('[data-text-path]') as HTMLElement | null;
-    if (field) { field.contentEditable = 'true'; field.focus(); window.getSelection()?.selectAllChildren(field); }
+    if(!field && (event.target as HTMLElement).closest('[data-project]'))openProject(event.target,block);
+    if (field && !block.elements?.[hit(block,field)?.key??'']?.locked) { field.contentEditable = 'true'; field.focus(); window.getSelection()?.selectAllChildren(field); }
   };
   const finishInlineEdit = (event: FocusEvent<HTMLElement>, block: PortfolioBlock) => {
     const field = event.target as HTMLElement;
     const key = field.getAttribute('data-text-path');
     if (!key || field.contentEditable !== 'true') return;
     field.contentEditable = 'false';
-    const value = field.textContent?.trim() || '';
+    const value = (field.textContent?.trim() || '').slice(0,block.type==='composition'&&key.startsWith('items.')?(key.endsWith('.title')?500:key.endsWith('.eyebrow')?160:5000):undefined);
     if (value !== fieldValue(block, key)) studio.updateBlock(block.id, old => replaceFieldText(old, key, value));
   };
 
@@ -153,13 +163,13 @@ export default function Canvas({ openModal, focusMode, toggleFocus, onSelectBloc
         <button className={manualZoom === null ? 'active' : ''} onClick={() => setManualZoom(null)} title="Fit portfolio width">Fit width</button>
         <span className="toolbar-divider"/>
         <button title="Format selected text" aria-label="Format selected text" onClick={() => { const block = studio.document.blocks.find(item => item.id === studio.selectedId); const element = block && studio.selectedTextPath ? [...document.querySelectorAll<HTMLElement>('[data-text-path]')].find(item => item.getAttribute('data-text-path') === studio.selectedTextPath && item.closest('.canvas-block')?.getAttribute('data-block-id') === block.id) : null; if (block && element) { const rect = element.getBoundingClientRect(); openTextPopup(element, block, rect.left, rect.bottom); } }}><Type size={15}/></button>
-        <button className={focusMode ? 'active focus-button' : 'focus-button'} onClick={toggleFocus} title={focusMode ? 'Show editor panels' : 'Focus on portfolio'} aria-label={focusMode ? 'Show editor panels' : 'Focus on portfolio'}>{focusMode ? <Shrink size={15}/> : <Expand size={15}/>}<span>{focusMode ? 'Editor' : 'Focus'}</span></button>
+        <Presentation/><button className={focusMode ? 'active focus-button' : 'focus-button'} onClick={toggleFocus} title={focusMode ? 'Show editor panels' : 'Focus on portfolio'} aria-label={focusMode ? 'Show editor panels' : 'Focus on portfolio'}>{focusMode ? <Shrink size={15}/> : <Expand size={15}/>}<span>{focusMode ? 'Editor' : 'Focus'}</span></button>
       </div>
     </div>
     <div className="canvas-scroll" ref={scroller}>
       <div className="canvas-frame-slot" style={{ width: Math.ceil(width * zoom), height: Math.ceil(frameHeight * zoom) }}>
         <div className="canvas-frame" ref={frame} style={{ width, transform: `scale(${zoom})` }}>
-          <style>{portfolioCss + portfolioMediaCss + portfolioTextCss + portfolioCompositionCss + portfolioCompositionArtCss + portfolioCompositionInteractionCss + blockVisualCss + portfolioLayoutCss + portfolioTypographyCss + designPresetCss + designCompositionCss}</style>
+          <style>{portfolioCss + portfolioMediaCss + portfolioTextCss + portfolioCompositionCss + portfolioCompositionArtCss + portfolioCompositionInteractionCss + blockVisualCss + portfolioLayoutCss + portfolioTypographyCss + designPresetCss + designCompositionCss + visualCss(studio.document, studio.breakpoint)}</style>
           <div className="pf-site" data-design={studio.previewDesign ?? studio.document.designPreset} style={vars}>
             <header className="pf-wrap pf-nav">
               <a className="pf-brand" href="#top">{studio.document.title.split('—')[0].trim()}<span>.</span></a>
@@ -190,6 +200,7 @@ export default function Canvas({ openModal, focusMode, toggleFocus, onSelectBloc
         </div>
       </div>
     </div>
+    <Overlay zoom={zoom} inspect={()=>onSelectBlock?.()} format={()=>document.querySelector<HTMLButtonElement>('.canvas-tools [title="Format selected text"]')?.click()}/>
     <div className="canvas-footer"><span role={studio.saveError ? 'alert' : undefined}><span className="save-dot"/>{studio.saveError ?? 'Changes save locally'}</span><div><button onClick={() => openModal('snapshots')}><History size={14}/> Snapshots</button><span>·</span><button onClick={() => openModal('command')}><Command size={14}/> Shortcuts</button></div></div>
     {project && <div className="modal-backdrop" onMouseDown={() => setProject(null)}><div className="modal-card" role="dialog" aria-modal="true" aria-label={`${String(project.title || 'Project')} case study`} onMouseDown={event => event.stopPropagation()}>
       <div className="modal-head"><div><span className="mini-label">CASE STUDY</span><h2>{String(project.title || 'Project')}</h2></div><button className="top-icon" aria-label="Close case study" onClick={() => setProject(null)}><X size={18}/></button></div>

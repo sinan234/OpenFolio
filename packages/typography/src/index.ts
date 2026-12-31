@@ -116,7 +116,7 @@ export function clearRangeStyle(block: PortfolioBlock, path: string, start: numb
 
 export function editableTextPaths(block: PortfolioBlock): { path: string; label: string }[] {
   const paths: { path: string; label: string }[] = [];
-  for (const key of ['eyebrow', 'title', 'role', 'bio', 'body']) if (typeof block.content[key] === 'string') paths.push({ path: key, label: key[0].toUpperCase() + key.slice(1) });
+  for (const key of ['eyebrow', 'title', 'role', 'bio', 'body', 'caption']) if (typeof block.content[key] === 'string') paths.push({ path: key, label: key[0].toUpperCase() + key.slice(1) });
   if (block.type === 'stats' || block.type === 'projects' || block.type === 'timeline') {
     const items = Array.isArray(block.content.items) ? block.content.items as Record<string, unknown>[] : [];
     const keys = block.type === 'stats' ? ['value', 'label'] : block.type === 'projects' ? ['category', 'title', 'description'] : ['period', 'role', 'organization', 'description'];
@@ -147,7 +147,14 @@ export function removeCollectionEntry(block: PortfolioBlock, collection: 'items'
     if (itemIndex < index) text[path] = value;
     if (itemIndex > index) text[`${collection}.${itemIndex - 1}.${match[2]}`] = value;
   }
-  return { ...block, content: { ...block.content, [collection]: items }, text };
+  const elements: PortfolioBlock['elements'] = {};
+  for (const [key,value] of Object.entries(block.elements ?? {})) {
+    const [prefix, idx, ...tail] = key.split('.');
+    if(block.type==='composition' && prefix==='item-'+current[index].id)continue;
+    if(prefix!==collection || Number(idx)<index) elements[key]=value;
+    else if(Number(idx)>index) elements[[prefix,Number(idx)-1,...tail].join('.')]=value;
+  }
+  return { ...block, elements, content: { ...block.content, [collection]: items }, text };
 }
 
 export function typographyVars(doc: PortfolioDocument, themeDisplay: string, themeBody: string): Record<string, string> {

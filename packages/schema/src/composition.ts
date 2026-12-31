@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const compositionKindSchema = z.enum(['text', 'image', 'card', 'button', 'badge', 'quote', 'details', 'video']);
+export const compositionKindSchema = z.enum(['text', 'image', 'card', 'button', 'badge', 'quote', 'details', 'video', 'shape']);
 export const compositionItemSchema = z.object({
   id: z.string().uuid(),
   kind: compositionKindSchema,
@@ -29,6 +29,7 @@ export function newCompositionItem(kind: CompositionKind): CompositionItem {
     badge: { title: 'AVAILABLE FOR WORK', span: 3, tone: 'card' },
     quote: { body: 'A thoughtful recommendation from a collaborator.', title: 'Colleague name', eyebrow: 'TESTIMONIAL', span: 4, tone: 'card' },
     details: { eyebrow: 'READ MORE', title: 'A deeper look', body: 'Add the details visitors can expand when they want to learn more.', span: 6, tone: 'card' },
+    shape: { title:'spark', span:2,tabletSpan:3,mobileSpan:4 },
     video: { title: 'A recorded talk', body: 'Add a YouTube or Vimeo link to embed a recording.', span: 6, tone: 'card' }
   };
   return compositionItemSchema.parse({ id: crypto.randomUUID(), kind, ...defaults[kind] });

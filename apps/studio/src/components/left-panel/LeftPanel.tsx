@@ -1,4 +1,5 @@
 import { useState, type DragEvent } from 'react';
+import { Outline } from '../../ElementPanel';
 import { ArrowDown, ArrowUp, Command, Eye, EyeOff, Layers3, LayoutGrid, Palette, Plus, Search, Sparkles } from 'lucide-react';
 import { blockCatalog } from '@openfolio/blocks';
 import { useStudio } from '../../store';
@@ -38,7 +39,7 @@ export default function LeftPanel({ onOpenInspector }: { onOpenInspector?: () =>
       <div className="sidebar-tip"><Sparkles size={17}/><strong>Make it yours</strong><p>Choose a block, then edit its content and appearance in the inspector.</p></div>
     </div> : studio.leftTab === 'layers' ? <div className="panel-scroll">
       <div className="sidebar-label layers-label">PAGE OUTLINE <span>DRAG TO REORDER</span></div>
-      <div className="layers-list">{studio.document.blocks.map((block, index) => <div key={block.id}
+      <div className="layers-list">{studio.document.blocks.map((block, index) => <div key={block.id}><div
         className={`layer-item ${studio.selectedId === block.id ? 'selected' : ''} ${target === block.id ? 'drop-target' : ''} ${dragging === block.id ? 'dragging' : ''}`}
         draggable={!block.locked}
         onDragStart={event => startDrag(event, block.id)}
@@ -52,7 +53,7 @@ export default function LeftPanel({ onOpenInspector }: { onOpenInspector?: () =>
           <button title="Move down" aria-label={`Move ${block.name} down`} disabled={block.locked || index === studio.document.blocks.length - 1} onClick={() => studio.moveBlock(block.id, 1)}><ArrowDown size={13}/></button>
           <button title={block.visible ? 'Hide' : 'Show'} aria-label={`${block.visible ? 'Hide' : 'Show'} ${block.name}`} disabled={block.locked} onClick={() => studio.updateBlock(block.id, current => ({ ...current, visible: !current.visible }))}>{block.visible ? <Eye size={13}/> : <EyeOff size={13}/>}</button>
         </div>
-      </div>)}</div>
+      </div><Outline b={block}/></div>)}</div>
       <div className="layers-hint">Drag layers to reorder. Select one to edit, duplicate, or remove it.</div>
     </div> : <DesignPanel/>}
   </aside>;

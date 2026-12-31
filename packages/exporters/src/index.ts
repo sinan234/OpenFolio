@@ -1,12 +1,13 @@
 import { parseDocument, visualLayout, type PortfolioDocument } from '@openfolio/schema';
 import { getTheme, themeVars, designPresetCss, designCompositionCss } from '@openfolio/themes';
-import { escapeHtml, renderBlockHtml, portfolioCss, portfolioMediaCss, portfolioTextCss, portfolioCompositionCss, portfolioCompositionArtCss, portfolioCompositionInteractionCss, blockVisualCss, caseStudyCss, portfolioLayoutCss, portfolioTypographyCss, safeUrl } from '@openfolio/blocks';
+import { visualCss, escapeHtml, renderBlockHtml, portfolioCss, portfolioMediaCss, portfolioTextCss, portfolioCompositionCss, portfolioCompositionArtCss, portfolioCompositionInteractionCss, blockVisualCss, caseStudyCss, portfolioLayoutCss, portfolioTypographyCss, safeUrl } from '@openfolio/blocks';
 import { typographyVars } from '@openfolio/typography';
 import { motionRuntime } from '@openfolio/motion-fx';
 import { reactSource } from './reactTemplate';
 
 function cssFor(doc: PortfolioDocument): string {
-  const theme = getTheme(doc.theme);
+  const source = getTheme(doc.theme);
+  const theme = {light:{...source.light,...doc.palette?.light},dark:{...source.dark,...doc.palette?.dark}};
   const base = theme[doc.colorMode === 'dark' ? 'dark' : 'light'];
   const vars = { ...themeVars(base), ...typographyVars(doc, base.display, base.body) };
   const varCss = (tokens: ReturnType<typeof themeVars>) => Object.entries(tokens).map(([key, value]) => `${key}:${value}`).join(';');
@@ -16,7 +17,7 @@ function cssFor(doc: PortfolioDocument): string {
     return `${css('desktop')}@media(max-width:900px){${css('tablet')}}@media(max-width:700px){${css('mobile')}}${block.responsive.hiddenOn.includes('desktop') ? `@media(min-width:901px){${selector}{display:none}}` : ''}${block.responsive.hiddenOn.includes('tablet') ? `@media(min-width:701px) and (max-width:900px){${selector}{display:none}}` : ''}${block.responsive.hiddenOn.includes('mobile') ? `@media(max-width:700px){${selector}{display:none}}` : ''}`;
   }).join('');
   const systemDark = doc.colorMode === 'system' ? `@media(prefers-color-scheme:dark){:root{${varCss({ ...themeVars(theme.dark), ...typographyVars(doc, theme.dark.display, theme.dark.body) })}}}` : '';
-  return `@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');:root{${varCss(vars)}}${systemDark}html{scroll-behavior:smooth}body{margin:0}${portfolioCss}${portfolioMediaCss}${portfolioTextCss}${portfolioCompositionCss}${portfolioCompositionArtCss}${portfolioCompositionInteractionCss}${blockVisualCss}${portfolioLayoutCss}${portfolioTypographyCss}${designPresetCss}${designCompositionCss}${caseStudyCss}.pf-case-panel>img{display:block;width:100%;max-height:320px;object-fit:cover;border-radius:var(--pf-radius);margin-bottom:22px}${responsive}`;
+  return `@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');:root{${varCss(vars)}}${systemDark}html{scroll-behavior:smooth}body{margin:0}${portfolioCss}${portfolioMediaCss}${portfolioTextCss}${portfolioCompositionCss}${portfolioCompositionArtCss}${portfolioCompositionInteractionCss}${blockVisualCss}${portfolioLayoutCss}${portfolioTypographyCss}${designPresetCss}${designCompositionCss}${caseStudyCss}.pf-case-panel>img{display:block;width:100%;max-height:320px;object-fit:cover;border-radius:var(--pf-radius);margin-bottom:22px}${responsive}${visualCss(doc)}`;
 }
 function caseDialogs(block: PortfolioDocument['blocks'][number], resolveAsset: (id: string) => string | undefined): string {
   if (block.type !== 'projects' || !Array.isArray(block.content.items)) return '';

@@ -51,6 +51,12 @@ npm run preview # serve the production build locally
 
 Select a section on the canvas or in Layers to edit it. Double-click supported text for inline editing. Right-click text to open its formatting popup; selecting words first applies formatting to that range. The Inspector's **Text** tab and the canvas formatting button provide keyboard and touch access. On narrow screens, use the bottom **Blocks**, **Canvas**, and **Inspector** tabs.
 
+Select a heading, image, button or card to show its handles. Drag the move icon to position it, use side handles for width and corners for width and height. Arrow keys nudge by one pixel, or ten with Shift. Shift-click elements within a section to group them. Escape returns to the section. Use Layers to find hidden elements. Set desktop, tablet and mobile positions separately.
+
+Open **Design → Site colours** to customise the active light or dark palette. Link an element to a swatch or enter a specific HEX, RGB or HSL value. A site can embed one WOFF2 font up to 500 KB. Snapshots let you compare sections and insert a saved section as an independent copy.
+
+Choose **Preview in new tab** (the play icon next to Fit width) to open a snapshot of your current portfolio, including local images. Open another preview to see later changes. The preview URL is local to your browser.
+
 For a composed section, choose **Compose a section** in Blocks. Add elements in the Inspector, then use the grip on a canvas element or the Inspector outline to reorder within that section. The up and down buttons offer a keyboard-accessible alternative. Select an element to edit its text, media, surface, link, and responsive column width. Video embeds accept HTTPS YouTube and Vimeo URLs only; invalid URLs display a placeholder until corrected.
 
 The **Fit width** control keeps the complete portfolio width visible; scroll vertically to see the full page. Divider handles resize the desktop side panels, including with the arrow keys when focused. The studio's appearance and the portfolio's light, dark, or system appearance are separate controls in the top bar.
@@ -90,7 +96,7 @@ Contributions are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md) for set
 
 ## Current limits
 
-- Composed sections have a responsive grid and draggable elements. Elements cannot yet be nested inside other elements or dragged between sections.
+- Composed sections have a responsive grid and draggable elements. Move items between composed sections using their handles or the Inspector. Fixed template fields remain within their section. Groups support shared selection and styling, without nested layout containers.
 - Export targets currently include static HTML and React/Vite; Next.js and Astro exporters are not implemented.
 - The resume output is a print view rather than a generated PDF file.
 - GitHub import uses the public API and can be rate-limited.

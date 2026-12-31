@@ -1,3 +1,4 @@
+export * from './visual';
 import type { PortfolioBlock, BlockType } from '@openfolio/schema';
 import { styleDeclarations, textSegments } from '@openfolio/typography';
 
@@ -89,7 +90,8 @@ function renderCoreBlockHtml(block: PortfolioBlock, resolveAsset: AssetResolver,
       const link = item.url ? a(item.url, kind === 'button' ? item.title : 'Explore ↗', kind === 'button' ? 'pf-compose-button' : 'pf-compose-link') : '';
       const artwork = !image && item.art ? `<div class="pf-compose-art" aria-hidden="true"><span>${escapeHtml(text(item.title).slice(0, 2).toUpperCase())}</span><i></i><b></b></div>` : '';
       const embed = safeVideoEmbed(item.url);
-      const inner = kind === 'image' ? `${image || '<div class="pf-media-placeholder">Add an image in the Inspector</div>'}${item.body ? itemBody : ''}`
+      const symbols:Record<string,string>={"circle":"M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20","diamond":"M12 1 23 12 12 23 1 12Z","star":"M12 1 15 9 23 9 17 14 19 23 12 18 5 23 7 14 1 9 9 9Z","arrow":"M2 10H15L9 4 12 1 23 12 12 23 9 20 15 14H2Z","heart":"M12 22 2 12C-4 4 6 -2 12 5 18 -2 28 4 22 12Z","spark":"M12 0Q12 12 24 12Q12 12 12 24Q12 12 0 12Q12 12 12 0"};
+      const inner = kind === 'shape' ? '<svg width="100%" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="'+(Object.hasOwn(symbols,text(item.title))?symbols[text(item.title)]:symbols.spark)+'"/></svg>' : kind === 'image' ? `${image || '<div class="pf-media-placeholder">Add an image in the Inspector</div>'}${item.body ? itemBody : ''}`
         : kind === 'button' ? link || '<span class="pf-compose-button">Add a link</span>'
         : kind === 'badge' ? itemTitle
         : kind === 'details' ? `${itemEyebrow}<details class="pf-compose-details"><summary>${styledField(block, `${prefix}.title`, item.title)}</summary>${itemBody}</details>`

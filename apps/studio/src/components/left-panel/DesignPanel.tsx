@@ -1,3 +1,4 @@
+import { Palette as SitePalette, tokens as siteTokens } from '../../Palette';
 import { useEffect, useState } from 'react';
 import { BookmarkPlus, Check, Trash2 } from 'lucide-react';
 import { designPresets, getTheme } from '@openfolio/themes';
@@ -13,10 +14,11 @@ export default function DesignPanel() {
   const [scaleDraft, setScaleDraft] = useState(String(studio.document.typography.scale));
   useEffect(() => setScaleDraft(String(studio.document.typography.scale)), [studio.document.typography.scale]);
   useEffect(() => () => useStudio.getState().setPreviewDesign(null), []);
-  const tokens = getTheme(studio.document.theme)[studio.document.colorMode === 'light' ? 'light' : 'dark'];
+  const tokens = siteTokens(studio.document);
   const setTypography = (patch: Partial<PortfolioDocument['typography']>) => studio.commit(doc => ({ ...doc, typography: { ...doc.typography, ...patch } }));
   const saveScale = () => { const value = Number(scaleDraft); if (Number.isFinite(value) && value >= .75 && value <= 1.5 && value !== studio.document.typography.scale) setTypography({ scale: value }); else setScaleDraft(String(studio.document.typography.scale)); };
   return <div className="panel-scroll design-panel">
+    <SitePalette/>
     <span className="sidebar-label">COMPLETE DESIGNS</span>
     <p className="design-intro">Preview a design, then select it. Your content stays in place.</p>
     <div className="design-list">{designPresets.map(preset => <button type="button" key={preset.id} className={`design-card ${studio.document.designPreset === preset.id ? 'selected' : ''}`} onMouseEnter={() => studio.setPreviewDesign(preset.id)} onMouseLeave={() => studio.setPreviewDesign(null)} onFocus={() => studio.setPreviewDesign(preset.id)} onBlur={() => studio.setPreviewDesign(null)} onClick={() => { studio.commit(doc => ({ ...doc, designPreset: preset.id })); studio.setPreviewDesign(null); }}>

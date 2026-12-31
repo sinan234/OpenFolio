@@ -140,6 +140,9 @@
   .studio-mode-toggle { padding: 0 7px; }
   .export-button { padding: 0 9px !important; }
   .canvas-scroll { padding: 12px; }
+}
+
+@media (max-width: 900px) {
   .workspace { padding-bottom: 43px; }
   .mobile-studio-nav { display: grid; grid-template-columns: repeat(3, 1fr); position: fixed; bottom: 0; left: 0; right: 0; height: 43px; z-index: 30; background: var(--ui-panel); border-top: 1px solid var(--ui-border); }
   .mobile-studio-nav button { display: flex; align-items: center; justify-content: center; gap: 5px; border: 0; border-top: 2px solid transparent; background: transparent; color: var(--ui-muted); font-size: 11px; font-weight: 700; }
@@ -147,5 +150,11 @@
   .mobile-panel-blocks .left-panel, .mobile-panel-inspector .inspector { display: flex !important; position: fixed; top: 84px; bottom: 43px; z-index: 20; width: min(90vw, 350px); box-shadow: 0 0 40px #0005; }
   .mobile-panel-blocks .left-panel { left: 0; }
   .mobile-panel-inspector .inspector { right: 0; }
+  @media (min-width: 601px) {
+    .mobile-panel-inspector .inspector { top: 68px; }
+    .mobile-panel-blocks .left-panel { position:static; width:auto; box-shadow:none; }
+    .topbar-project { min-width:0; }
+    .topbar { gap:6px; }
+  }
   .focus-mode.mobile-panel-blocks .left-panel, .focus-mode.mobile-panel-inspector .inspector { display: flex !important; }
 }
